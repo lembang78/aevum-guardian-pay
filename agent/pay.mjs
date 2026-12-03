@@ -44,26 +44,47 @@ const account = privateKeyToAccount(pk);
 const pub = createPublicClient({ transport: http(rpcUrl) });
 const wallet = createWalletClient({ account, transport: http(rpcUrl) });
 
+function decodeReason(err) {
+  try {
+    let node = err;
+    while (node) {
+      const d = node.data;
+      if (d && typeof d === "object" && d.errorName) return d.errorName;
+      if (d && typeof d === "string" && d.startsWith("0x") && d.length >= 10) {
+        return decodeErrorResult({ abi, data: d }).errorName;
+      }
+      if (node.errorName) return node.errorName;
+      node = node.cause;
+    }
+  } catch {}
+  return err?.shortMessage || "unknown";
+}
+
 for (const inv of invoices) {
   const amount = BigInt(Math.round(inv.amount * 1e6)); // tUSD8 has 6 decimals
   const invoiceHash = keccak256(toBytes(inv.id));
+  const args = [inv.vendor, amount, invoiceHash];
+  // Simulate first so viem decodes the contract's custom error by name.
+  // The simulation decides nothing: the real transaction is still sent below
+  // so every refusal is proven on-chain, not by agent-side checks.
+  let simReason = null;
+  try {
+    await pub.simulateContract({ account, address: vaultAddress, abi, functionName: "payInvoice", args });
+  } catch (err) {
+    simReason = decodeReason(err);
+  }
   try {
     const hash = await wallet.writeContract({
-      address: vaultAddress, abi, functionName: "payInvoice",
-      args: [inv.vendor, amount, invoiceHash],
+      address: vaultAddress, abi, functionName: "payInvoice", args,
+      ...(simReason ? { gas: 200000n } : {}), // force the revert on-chain for the audit trail
     });
     const receipt = await pub.waitForTransactionReceipt({ hash });
-    console.log(`PAID    ${inv.id}  ${inv.amount} tUSD8 -> ${inv.vendor}  tx ${hash}  status ${receipt.status}`);
+    if (receipt.status === "success") {
+      console.log(`PAID    ${inv.id}  ${inv.amount} tUSD8 -> ${inv.vendor}  tx ${hash}  status success`);
+    } else {
+      console.log(`REFUSED ${inv.id}  ${inv.amount} tUSD8 -> ${inv.vendor}  reason ${simReason || "reverted"}  tx ${hash}`);
+    }
   } catch (err) {
-    let reason = "unknown";
-    try {
-      let node = err, data;
-      while (node && !data) { data = node.data || node.cause?.data; node = node.cause; }
-      if (data && typeof data === "string" && data.startsWith("0x")) {
-        reason = decodeErrorResult({ abi, data }).errorName;
-      } else if (err?.cause?.errorName) reason = err.cause.errorName;
-    } catch {}
-    if (reason === "unknown" && err?.shortMessage) reason = err.shortMessage;
-    console.log(`REFUSED ${inv.id}  ${inv.amount} tUSD8 -> ${inv.vendor}  reason ${reason}`);
+    console.log(`REFUSED ${inv.id}  ${inv.amount} tUSD8 -> ${inv.vendor}  reason ${simReason || decodeReason(err)}`);
   }
 }

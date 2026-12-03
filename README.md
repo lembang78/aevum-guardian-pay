@@ -42,13 +42,18 @@ Never use mainnet keys or real funds. Never commit `.env`.
 
 ## Demo flow
 
-1. Owner deposits 100 tUSD8, sets policy 10/tx, 25/day, 24h expiry, allowlists 2 vendors.
-2. Agent pays hosting invoice 8 tUSD8 → PAID.
-3. Agent tries 50 tUSD8 → REVERT `OverPerTxCap`.
-4. Agent pays API credits 10 tUSD8 → PAID (total 18).
-5. Agent tries 9 tUSD8 → REVERT `OverDailyCap`.
-6. Agent tries a non-allowlisted address → REVERT `NotAllowlisted`.
-7. Owner revokes → next payment REVERT `Revoked`.
+Two invoice sets ship in `agent/`:
+
+- `invoices.example.json` — full-size demo (deposit 100, policy 10/tx, 25/day)
+  for when the web faucet (5 tQDAY + tUSD8) is reachable.
+- `invoices.faucet5.json` — scaled demo for the Discord faucet's 5 tUSD8
+  (deposit 5, policy 2/tx, 4/day): pay 1.5 → try 3 (`OverPerTxCap`) → pay 2 →
+  try 1 (`OverDailyCap`) → stranger 0.5 (`NotAllowlisted`) → revoke (`Revoked`).
+
+Either way the sequence is: owner deposits and sets policy + allowlist, the
+agent pays within caps, over-cap and non-allowlisted attempts revert with named
+custom errors, and a revoked session key can pay nothing. Local proof (mock
+token, anvil): `docs/local-demo-log.txt`.
 
 ## Status
 
