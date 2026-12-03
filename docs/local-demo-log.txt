@@ -1,0 +1,8 @@
+Local anvil E2E proof — 2026-12-03T07:07:45Z — mock token, not Aevum
+PAID    inv-hosting-2026-12  8 tUSD8 -> 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC  tx 0xd954313c8f7bcca3411c48460c404cd347c5c3fb405a7809d35687905839c4cb  status success
+REFUSED inv-foreign-50  50 tUSD8 -> 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC  reason The contract function "payInvoice" reverted.
+PAID    inv-api-credits  10 tUSD8 -> 0x90F79bf6EB2c4f870365E785982E1f101E93b906  tx 0xa25a5da86cde2aa673f402a6c988d7cc09f24f87053b15832c06473768c5d9e8  status success
+REFUSED inv-monitoring-9  9 tUSD8 -> 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC  reason The contract function "payInvoice" reverted.
+REFUSED inv-stranger-1  1 tUSD8 -> 0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65  reason The contract function "payInvoice" reverted.
+--- after owner revoke ---
+REFUSED inv-hosting-2026-12  8 tUSD8 -> 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC  reason The contract function "payInvoice" reverted.
