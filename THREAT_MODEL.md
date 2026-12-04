@@ -13,7 +13,11 @@ the agent holds only a scoped session key.
 | Owner key compromised | Full vault control | Out of scope for demo; owner is an EOA — use a hardware/multisig owner in production | Vault balance |
 | RPC / relayer lies about status | Agent misreports PAID | Agent waits for receipt and logs tx hash; explorer is source of truth | Reporting only |
 | Token misbehavior (non-standard ERC-20) | Silent transfer failure | Vault checks boolean return, reverts `TransferFailed` | 0 (reverts) |
+| Harvest now, decrypt later on RPC traffic | Recorded TLS sessions could later reveal which addresses the agent queried | Prefer hybrid ML-KEM RPC endpoints; Aevum Testnet RPC negotiated X25519MLKEM768 in QDay's 29 Nov 2026 test (via Cloudflare edge). Origin leg and certificates may still be classical, so this is transport hardening only, not PQ signatures | Metadata only; on-chain transfers are public |
 
 Non-goals for the challenge build: mainnet deployment, real funds, ERC-4337
 smart-account session keys (documented as roadmap), post-quantum signatures
-(Aevum is standard EVM — no PQ claims).
+(Aevum accounts use ECDSA today; ML-DSA-65 is planned for Aevum Testnet in
+Q2 2027 and mainnet in Q4 2027 — no PQ signature claims in this build).
+Hybrid TLS key agreement noted above is transport-level only and does not
+protect signatures or already-recorded traffic.

@@ -15,11 +15,19 @@ The security pattern (allowlist + caps + expiry + revoke + audit events) is
 adapted from the author's QoreChain PQ Guardian Agent concept. Everything here
 is new code written during the 16 Nov – 11 Dec 2026 build window for Aevum:
 `GuardianVault.sol`, the tUSD8 payment flow, Foundry tests, and the viem agent.
-No post-quantum claims are made on Aevum (standard EVM).
+No post-quantum signature claims are made on Aevum (standard EVM, ECDSA today).
+
+Transport note (not a signature claim): QDay's 29 Nov 2026 test of 10 public
+chain endpoints found the Aevum Testnet RPC negotiated hybrid X25519MLKEM768
+TLS key agreement (via Cloudflare edge), while account signatures remain ECDSA
+today — ML-DSA-65 accounts are planned for Aevum Testnet in Q2 2027 and mainnet
+in Q4 2027. See https://qday.io/news/harvest-now-decrypt-later .
 
 ## Network
 
 - Aevum Testnet, chain ID **44005**, RPC `https://rpc-test.qday.info`
+  (hybrid X25519MLKEM768 TLS key agreement per QDay's 29 Nov 2026 test, via
+  Cloudflare edge; signatures ECDSA)
 - Explorer: https://explorer-test.qday.info
 - Gas: tQDAY from https://faucet.qday.info (5 per 24h per address)
 - tUSD8 (ERC-20, 6 decimals): `0x456569838f1d43009A91ebA4263147Afd7233483`
