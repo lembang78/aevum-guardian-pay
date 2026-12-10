@@ -1,0 +1,33 @@
+Aevum Guardian Pay — on-chain demo, Aevum Testnet chain 44005, 10 Dec 2026
+Explorer: https://explorer-test.qday.info
+GuardianVault: 0x5874acd58853c419d3ef09fa52a18ebf6b5bb53a
+tUSD8: 0x456569838f1d43009A91ebA4263147Afd7233483
+Owner (throwaway): 0x829BbbcCA6e2198F85eBB9f76BF80c5862bF6Fe1
+Agent session key (throwaway): 0x1a4380cAF8235891227C1633eC6787C47C00015a
+Funding: QDay Discord faucet 1 tQDAY + 5 tUSD8 to owner.
+Policy: deposit 5 tUSD8, per-tx cap 2, daily cap 4, expiry +1 day,
+vendors 0x0000000000000000000000000000000000000001 (hosting),
+        0x0000000000000000000000000000000000000002 (api).
+
+Setup txs (all success):
+deploy       0x331afc3d5f202adc42e2705b0cca5beb3b44eed0f73d7193d926547d079e87b2
+approve      0xb95804045ed652c9def87abf121f0c99b123d9db619ef389d1766a68ec38b156
+deposit      0x7cbee1c0c75279b5ec614c645aa577d69ade6487daae3c126b3526d929eeb47b
+setAgent     0xedb942e4ad4a9e39c50a72403bffd6e420cf74eccc2812480c9584c65ce14724
+setPolicy    0xbbd72f1672de85b73be2593a2914ce250fd178baabcd017afb58b337ea955c63
+addVendor1   0x2c26e750b54a83f7ce3b4a99db896741ed7ebddfce8da1b8fcbb7abec381e596
+addVendor2   0xdb6bbffcb2b53f9d3971385a757ae05185d4f2d22e327fc1b9a1d83fc851ae62
+fundAgentGas 0x8f9056992a32ca070d57818e89912d265da21b70d7b71a1456ce0ec9b1fca291
+
+Agent run (node agent/pay.mjs agent/invoices.faucet5.json):
+PAID    inv-hosting-2026-12  1.5 tUSD8 -> 0x0000000000000000000000000000000000000001  tx 0xf7b847f04eebb9e708b8ec7b7bb15006799930b131d441f529a917f4386ffafc  status success
+REFUSED inv-foreign-3  3 tUSD8 -> 0x0000000000000000000000000000000000000001  reason OverPerTxCap  tx 0x101f0767336d06f4130c5afbc845d810618d3c71b5dea69a10578c6bba89aee3
+PAID    inv-api-credits  2 tUSD8 -> 0x0000000000000000000000000000000000000002  tx 0x842b9de28003de237b67b01e5e1abee6c4c6f3f02d9ca20c3bcb9be707fc264f  status success
+REFUSED inv-monitoring-1  1 tUSD8 -> 0x0000000000000000000000000000000000000001  reason OverDailyCap  tx 0x246aa39bd5cc9287d550508438353a3f515c22180b77ce50450e6f758663dd1d
+REFUSED inv-stranger-05  0.5 tUSD8 -> 0x0000000000000000000000000000000000000003  reason NotAllowlisted  tx 0x01f798b8c41f208140a895f384346aab3be253a439cf08eb655ea1d0fdec5f10
+
+Revoke:
+revokeAgent  0x2514c0792edf84222f56bd3437f9cd028496f611d7efa0a1814d4bc9f045eed6 success
+REFUSED inv-after-revoke  0.5 tUSD8 -> 0x0000000000000000000000000000000000000001  reason Revoked  tx 0x014363ba2c25657edb863f61c09aaacf670297471c1f8fd7dbe52e2be0911100
+
+Final tUSD8 balances: vault 1.5, vendor 0x...01 1.5, vendor 0x...02 2.
